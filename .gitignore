@@ -1,0 +1,5 @@
+data/
+.venv/
+mlruns/
+__pycache__/
+*.egg-info/
