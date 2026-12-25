@@ -18,7 +18,6 @@ FEATURES = CATEGORICAL + [
     "lag_35",
     "roll_mean_7",
     "roll_mean_28",
-    "roll_mean_91",
     "sell_price",
     "price_change_28",
     "weekday",
@@ -47,29 +46,42 @@ def show_progress(env) -> None:
 def load_features() -> pd.DataFrame:
     with duckdb.connect(str(DB_PATH), read_only=True) as con:
         df = con.execute(
-            "SELECT * FROM features WHERE date >= $start::DATE ORDER BY item_id, store_id, date",
+            """
+            SELECT *
+            FROM features
+            WHERE date >= $start::DATE
+            ORDER BY item_id, store_id, date
+            """,
             {"start": TRAIN_FROM},
         ).df()
     df[CATEGORICAL] = df[CATEGORICAL].astype("category")
     return df
 
 
-def train_and_predict(df: pd.DataFrame, start: str) -> pd.DataFrame:
-    """Train on days before start, then forecast the next 28 days."""
-    first_day = pd.Timestamp(start)
-    last_day = first_day + pd.Timedelta(days=27)
-    train = df[df["date"] < first_day]
-    test = df[df["date"].between(first_day, last_day)].copy()
-
+def fit_model(df: pd.DataFrame, start: str) -> lgb.Booster:
+    """Train only on days before start."""
+    train = df[df["date"] < pd.Timestamp(start)]
     data = lgb.Dataset(train[FEATURES], label=train["units"])
-    model = lgb.train(
+    return lgb.train(
         PARAMS,
         data,
         num_boost_round=NUM_ROUNDS,
         callbacks=[show_progress],
     )
-    test["lightgbm"] = model.predict(test[FEATURES])
-    return test
+
+
+def select_window(df: pd.DataFrame, start: str) -> pd.DataFrame:
+    """Return the 28 days beginning at start."""
+    first_day = pd.Timestamp(start)
+    last_day = first_day + pd.Timedelta(days=27)
+    return df[df["date"].between(first_day, last_day)].copy()
+
+
+def train_and_predict(df: pd.DataFrame, start: str) -> pd.DataFrame:
+    model = fit_model(df, start)
+    window = select_window(df, start)
+    window["lightgbm"] = model.predict(window[FEATURES])
+    return window
 
 
 def run_backtest(df: pd.DataFrame) -> pd.DataFrame:

@@ -1,6 +1,8 @@
-data/
+/data/
 .venv/
 mlruns/
+mlflow.db
 __pycache__/
 *.egg-info/
-mlflow.db
+.pytest_cache/
+.ruff_cache/

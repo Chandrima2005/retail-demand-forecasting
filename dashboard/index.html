@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retail demand forecast</title>
+  <meta name="description" content="Pick a store and a product to see its 28-day sales forecast, by Chandrima Das.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="wrap">
+    <a class="name" href="https://chandrima-das.com">Chandrima Das</a>
+    <div>
+      <a href="index.html" aria-current="page">Forecast</a>
+      <a href="planner.html">Order planner</a>
+      <a href="patterns.html">Sales patterns</a>
+      <a href="https://github.com/chandrima2005/retail-demand-forecasting">Code on GitHub</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <h1>How many units of a product will a store sell in the <mark>next 28 days?</mark></h1>
+    <p class="intro">Choose a store and a product to see the forecast, and how many to order each week.</p>
+
+    <form class="picker" autocomplete="off" onsubmit="return false">
+      <div>
+        <label for="store">1. Choose a store</label>
+        <select id="store"><option value="">Select a store</option></select>
+      </div>
+      <div>
+        <label for="item">2. Choose a product</label>
+        <select id="item" disabled><option value="">Select a store first</option></select>
+      </div>
+    </form>
+    <p id="error" class="error" role="alert" hidden></p>
+    <p id="prompt" class="prompt" role="status">Your forecast will appear here after you choose a store and a product.</p>
+
+    <div id="result" hidden>
+      <div class="forecast">
+        <div class="tag">
+          <p id="tag-item"></p>
+          <p class="tag-number"><span id="tag-total"></span> units</p>
+          <p>expected sales<br><span id="period"></span></p>
+        </div>
+        <figure>
+          <figcaption>Expected sales per day</figcaption>
+          <div id="item-chart" class="chart"></div>
+        </figure>
+      </div>
+      <h2>How many to order each week</h2>
+      <ol id="weeks" class="weeks"></ol>
+      <p class="note">Orders include spare stock, so the shelf is less likely to run empty on a busy day.
+        <a href="planner.html">See how much spare stock is worth it</a>.</p>
+
+      <h2>How <span id="compare-item"></span> compares across stores</h2>
+      <div id="compare-legend" class="legend"></div>
+      <div id="compare-chart" class="chart"></div>
+
+      <h2>Best sellers in <span id="best-store"></span></h2>
+      <p class="note">Expected units over the 28 days. Choose one to see its forecast.</p>
+      <div id="best-sellers" class="bars"></div>
+    </div>
+
+    <button id="details-button" type="button" aria-expanded="false" aria-controls="details">Show how it works</button>
+
+    <div id="details" class="questions" hidden>
+      <details id="why">
+        <summary>Why does the model give this number?</summary>
+        <div class="answer">
+          <p id="why-empty">Choose a store and a product above to see what drives its forecast.</p>
+          <div id="why-content" hidden>
+            <p>The inputs that matter most for <span id="driver-item"></span>, and how far each one moves the
+              forecast from the model's average prediction (SHAP values).</p>
+            <ul id="drivers" class="drivers"></ul>
+          </div>
+        </div>
+      </details>
+
+      <details id="accuracy">
+        <summary>How close was the forecast to real sales?</summary>
+        <div class="answer">
+          <p id="accuracy-empty">Choose a store above to compare its forecast with real sales.</p>
+          <div id="accuracy-content" hidden>
+            <p>The model saw sales up to <span id="cutoff"></span> only. This compares its forecast for the next
+              28 days with what the <span id="store-name"></span> store sold, all 823 products together.</p>
+            <div id="store-legend" class="legend"></div>
+            <div id="store-chart" class="chart tall"></div>
+            <details class="numbers"><summary>Show the numbers</summary><div id="store-table" class="scroll"></div></details>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Is it better than a simple rule?</summary>
+        <div class="answer">
+          <p>Error on the final 28 days, which were not used to choose the model. Lower is better. Most products
+            sell only a few units a day, so their percentage error is naturally high.</p>
+          <div id="score-table" class="scroll"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Where does it do well, and where badly?</summary>
+        <div class="answer">
+          <p>Error per product (WAPE) on the final 28 days, split three ways. Products are grouped by how fast
+            they were selling before the forecast was made. Slow sellers are the hardest to predict.</p>
+          <div id="breakdown-table" class="scroll"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>What does it change for the store?</summary>
+        <div class="answer">
+          <p>This is a simulation, not a measured saving. Each store orders weekly, unsold food is thrown away,
+            and spare stock is set on earlier weeks to meet <span id="target"></span> of demand.</p>
+          <div id="simulation-table" class="scroll"></div>
+          <p id="simulation-summary"></p>
+        </div>
+      </details>
+
+      <details>
+        <summary>How would you know if it stops working?</summary>
+        <div class="answer">
+          <p>Each new 28 days of data is checked for changed inputs (PSI) and rising error. An alert means
+            someone should look before trusting the forecast.</p>
+          <div id="monitoring-table" class="scroll"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>How was it built?</summary>
+        <div class="answer">
+          <ol class="flow">
+            <li><strong>Raw data</strong> Sales, prices and calendar files</li>
+            <li><strong>DuckDB</strong> Cleaning and features in SQL</li>
+            <li><strong>LightGBM</strong> Training, with runs logged in MLflow</li>
+            <li><strong>Checks</strong> Ordering simulation, drift and error</li>
+            <li><strong>Delivery</strong> FastAPI in Docker, and this page</li>
+          </ol>
+          <dl>
+            <dt>Data</dt>
+            <dd>Five years of daily Walmart sales from the M5 competition: 823 food products in three stores.</dd>
+            <dt>Features</dt>
+            <dd>Built in SQL with DuckDB. Every sales feature is at least 28 days old, because newer sales would
+              not be known when forecasting 28 days ahead. A test checks this.</dd>
+            <dt>Model</dt>
+            <dd>One LightGBM model for all products, tested on three separate 28-day periods and tracked in MLflow.</dd>
+            <dt>Service</dt>
+            <dd>Forecasts are prepared in a batch and served by a FastAPI service in Docker. Tests run on every push.</dd>
+          </dl>
+          <p class="code-title">Part of the feature query. The weekly average stops 28 days before the forecast day:</p>
+          <pre tabindex="0"><code>LAG(units, 28) OVER series AS lag_28,
+AVG(units) OVER (
+    PARTITION BY item_id, store_id ORDER BY date
+    ROWS BETWEEN 34 PRECEDING AND 28 PRECEDING
+) AS roll_mean_7</code></pre>
+        </div>
+      </details>
+
+      <details>
+        <summary>What was tried and dropped?</summary>
+        <div class="answer">
+          <p>The model tends to forecast too little, so I added a 91-day sales average to help it see the trend.
+            On the validation periods the error per product fell slightly, but the under-forecast and the store
+            error both got worse. Running out of stock matters more here, so I kept the simpler model.</p>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Validation result</th><th>Without it (kept)</th><th>With 91-day average</th></tr></thead>
+              <tbody>
+                <tr><td>Error per product (WAPE)</td><td>66.8%</td><td>66.6%</td></tr>
+                <tr><td>Error on store total (MAPE)</td><td>7.0%</td><td>7.7%</td></tr>
+                <tr><td>Forecast against real total</td><td>−4.4%</td><td>−5.2%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="after">The first version of this test was wrong: the new average was built but never reached the
+            model. The feature list saved in MLflow showed the mistake, so I fixed it and ran the test again.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>What are its limits?</summary>
+        <div class="answer">
+          <ul class="limits">
+            <li id="bias-limit"></li>
+            <li>If a product was out of stock, the data shows low sales, so real demand may have been higher.</li>
+            <li>The data has no stock levels, so waste and lost sales can only be simulated.</li>
+            <li>Prices and events on the forecast days are treated as known in advance.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>What would come next?</summary>
+        <div class="answer">
+          <ul class="limits">
+            <li>Reduce the under-forecast, which is the model's main weakness.</li>
+            <li>Forecast a range instead of one number, so spare stock can follow how uncertain each product is.</li>
+            <li>Use real stock levels, to separate low demand from empty shelves.</li>
+            <li>Run the checks on a schedule as new sales arrive, and retrain when they raise an alert.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <p>A demo on past Walmart sales data. Walmart hides the real product names, so products are shown by number.</p>
+  </footer>
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="common.js"></script>
+  <script src="forecast.js"></script>
+</body>
+</html>

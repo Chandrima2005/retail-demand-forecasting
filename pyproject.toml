@@ -5,11 +5,16 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "demand"
 version = "0.1.0"
+description = "28-day retail demand forecasts with DuckDB, LightGBM and FastAPI"
 requires-python = ">=3.10"
-dependencies = ["duckdb", "pandas", "lightgbm", "mlflow"]
+dependencies = ["duckdb", "pandas", "pyarrow", "lightgbm", "mlflow"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "fastapi", "uvicorn", "httpx"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

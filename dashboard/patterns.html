@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales patterns</title>
+  <meta name="description" content="What five years of Walmart food sales look like, by Chandrima Das.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="wrap">
+    <a class="name" href="https://chandrima-das.com">Chandrima Das</a>
+    <div>
+      <a href="index.html">Forecast</a>
+      <a href="planner.html">Order planner</a>
+      <a href="patterns.html" aria-current="page">Sales patterns</a>
+      <a href="https://github.com/chandrima2005/retail-demand-forecasting">Code on GitHub</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <h1>What five years of food sales <mark>look like</mark></h1>
+    <p class="intro">The main patterns in the data, and how the model uses each one.</p>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <h2>Sales over time</h2>
+    <p class="note">Units sold per week, all 823 products together.</p>
+    <div id="weekly-legend" class="legend"></div>
+    <div id="weekly-chart" class="chart tall"></div>
+    <p class="lesson"><strong>For the model:</strong> levels change over the years, so it learns from recent
+      averages of each product instead of long-term ones.</p>
+
+    <h2>The week has a rhythm</h2>
+    <p class="note">Average sales by day of the week. 100 is an average day in that store.</p>
+    <div id="weekday-legend" class="legend"></div>
+    <div id="weekday-chart" class="chart"></div>
+    <p id="weekday-summary"></p>
+    <p class="lesson"><strong>For the model:</strong> the day of the week is an input, and one of the simple rules
+      it must beat repeats the same weekday from last week.</p>
+
+    <h2>Food benefit days</h2>
+    <p class="note">SNAP is the US food benefit. States pay it out on set days in the first half of each month.
+      Average sales on those days against all other days:</p>
+    <div id="snap" class="weeks three"></div>
+    <p class="lesson"><strong>For the model:</strong> each store gets its own state's SNAP days as an input. Part of
+      the difference may come from the time of month, not from SNAP itself.</p>
+
+    <h2>Holidays and events</h2>
+    <p class="note">Sales on the day, against the same weekday in the weeks around it. Each event happens only about
+      five times in the data, so small changes may be chance.</p>
+    <div id="event-bars" class="bars"></div>
+    <p class="lesson"><strong>For the model:</strong> event names are an input, so it can learn that some days, like
+      a store closure, break the usual pattern.</p>
+
+    <h2>Many days with no sales</h2>
+    <p class="statement">A product on the shelf sells nothing on <mark id="zero-share"></mark> of days.</p>
+    <p class="lesson"><strong>For the model:</strong> it uses the Tweedie objective, which suits many zeros with a few
+      large values. Error is measured with WAPE, because MAPE would divide by zero. Days before a product's
+      launch are removed, since no sales then does not mean no demand.</p>
+  </main>
+
+  <footer class="wrap">
+    <p>A demo on past Walmart sales data. Walmart hides the real product names, so products are shown by number.</p>
+  </footer>
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="common.js"></script>
+  <script src="patterns.js"></script>
+</body>
+</html>

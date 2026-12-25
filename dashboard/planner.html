@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order planner</title>
+  <meta name="description" content="See how spare stock trades empty shelves for waste, by Chandrima Das.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="wrap">
+    <a class="name" href="https://chandrima-das.com">Chandrima Das</a>
+    <div>
+      <a href="index.html">Forecast</a>
+      <a href="planner.html" aria-current="page">Order planner</a>
+      <a href="patterns.html">Sales patterns</a>
+      <a href="https://github.com/chandrima2005/retail-demand-forecasting">Code on GitHub</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <h1>How much spare stock is <mark>worth ordering?</mark></h1>
+    <p class="intro">Spare stock means fewer empty shelves, but more food thrown away. Better forecasts need less of it.</p>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <form class="picker" autocomplete="off" onsubmit="return false">
+      <div>
+        <label for="store">Store</label>
+        <select id="store"><option value="all">All three stores</option></select>
+      </div>
+      <div class="slider">
+        <label for="target">Share of demand to meet: <output id="target-value" for="target"></output></label>
+        <input id="target" type="range" min="80" max="99" value="95">
+      </div>
+    </form>
+
+    <h2>Food wasted at this level</h2>
+    <div id="waste-bars" class="bars"></div>
+    <p id="waste-summary" class="note" role="status"></p>
+
+    <h2>Waste rises fast near 100%</h2>
+    <p class="note">Units wasted over 28 days for each share of demand met.</p>
+    <div id="waste-legend" class="legend"></div>
+    <div id="waste-chart" class="chart tall"></div>
+
+    <h2>What is the cheapest level?</h2>
+    <p class="note">Enter what each mistake costs. The starting values are only examples.</p>
+    <form class="picker" autocomplete="off" onsubmit="return false">
+      <div>
+        <label for="waste-cost">Cost of one wasted unit ($)</label>
+        <input id="waste-cost" type="number" min="0" step="0.1" value="1">
+      </div>
+      <div>
+        <label for="lost-cost">Profit lost on one missed sale ($)</label>
+        <input id="lost-cost" type="number" min="0" step="0.1" value="3">
+      </div>
+    </form>
+    <div id="cost-table" class="scroll"></div>
+    <p id="cost-summary" class="note" role="status"></p>
+
+    <section class="aside">
+      <h2>How these numbers are made</h2>
+      <p>This is a simulation on the final 28 days, not a measured saving. Each product is ordered once a week,
+        unsold food is thrown away at the end of the week, and recorded sales stand in for demand. For every
+        method, spare stock is raised until it meets the chosen share of demand, so all three are compared at
+        the same level. A real store would have to set the level in advance.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>A demo on past Walmart sales data. Walmart hides the real product names, so products are shown by number.</p>
+  </footer>
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="common.js"></script>
+  <script src="planner.js"></script>
+</body>
+</html>
