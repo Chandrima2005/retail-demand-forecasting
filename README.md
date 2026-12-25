@@ -9,7 +9,15 @@ Docker, monitoring checks and a dashboard.
 
 **Live dashboard:** https://forecast.chandrima-das.com
 
-![The dashboard with a store and a product chosen: 1,424 units expected, 269 extra, 1,693 to order](docs/forecast.png)
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+  <img alt="Flow of the project: M5 CSV files are cleaned in DuckDB, two simple rules and a LightGBM model are compared, forecasts feed an order simulation and monitoring checks, and the results are served as JSON files to a dashboard and a FastAPI service." src="docs/architecture-light.svg">
+</picture>
+
+Forecasts are computed in a batch and served as files. Orders are placed daily or
+weekly, so real-time prediction would add cost without adding value.
 
 ## What the dashboard does
 
@@ -27,8 +35,6 @@ forecast to an order in three steps:
 A second page shows the sales patterns behind the forecast: weekdays, holidays and
 SNAP (food benefit) days. "Show how it works" on the first page answers common
 questions about the model, its accuracy and its limits.
-
-![A locked order plan: expected sales, extra units and the order for each week](docs/order-plan.png)
 
 ## Results
 
@@ -67,27 +73,6 @@ given day.
   wastes about 125,000 units and LightGBM about 139,000. The model's sales
   inputs are at least 28 days old, so it reacts late when sales change. Fresher inputs
   for the first weeks are the next thing to try.
-
-## How it works
-
-```mermaid
-flowchart LR
-    A[M5 CSV files] --> B[(DuckDB)]
-    B --> C[SQL features]
-    C --> D[Baselines and LightGBM]
-    D --> E[MLflow]
-    D --> F[Forecasts and SHAP]
-    F --> G[Ordering simulation]
-    F --> H[Drift and error checks]
-    F --> I[JSON files]
-    G --> I
-    H --> I
-    I --> J[FastAPI in Docker]
-    I --> K[Dashboard]
-```
-
-Forecasts are computed in a batch and served as files. Orders are placed daily or
-weekly, so real-time prediction would add cost without adding value.
 
 ## Design choices
 
@@ -143,7 +128,7 @@ src/demand/   pipeline: ingest, features, baseline, train, predict,
               simulate, monitor, explore, publish
 api/          FastAPI service
 dashboard/    static dashboard and the published forecast files
-docs/         screenshots
+docs/         architecture diagram
 tests/        leakage, metrics, simulation, monitoring and API tests
 ```
 
