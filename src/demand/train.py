@@ -46,7 +46,7 @@ def show_progress(env) -> None:
 def load_features() -> pd.DataFrame:
     with duckdb.connect(str(DB_PATH), read_only=True) as con:
         df = con.execute(
-            "SELECT * FROM features WHERE date >= $start::DATE",
+            "SELECT * FROM features WHERE date >= $start::DATE ORDER BY item_id, store_id, date",
             {"start": TRAIN_FROM},
         ).df()
     df[CATEGORICAL] = df[CATEGORICAL].astype("category")
