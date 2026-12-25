@@ -13,6 +13,7 @@ from demand.simulate import MODELS, order_quantity, score_orders, weekly_totals
 
 TARGETS = [t / 100 for t in range(80, 100)]
 SAFETY_LEVELS = np.arange(0, 25, 0.1)
+PREVIOUS_FOLD = FOLD_STARTS[-2]
 SPEED_LIMITS = [-np.inf, 0.5, 2, 10, np.inf]
 SPEED_NAMES = [
     "Under 1 unit every 2 days",
@@ -21,6 +22,18 @@ SPEED_NAMES = [
     "Over 10 units a day",
 ]
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+
+def safety_by_target(weekly: pd.DataFrame) -> list[float | None]:
+    """Spare stock level that met each share of demand in the earlier windows."""
+    levels = np.arange(0, 40, 0.05)
+    met = [
+        score_orders(weekly["units"], order_quantity(weekly["lightgbm"], s))["fill_rate"]
+        for s in levels
+    ]
+    # Demand met only rises with spare stock, so the first match is the smallest
+    first = np.searchsorted(met, TARGETS)
+    return [round(float(levels[i]), 2) if i < len(levels) else None for i in first]
 
 
 def waste_by_target(weekly: pd.DataFrame, model: str) -> list[int | None]:
@@ -51,7 +64,36 @@ def planner(predictions: pd.DataFrame) -> dict:
         }
         for name, group in groups.items()
     }
-    return {"targets": TARGETS, "stores": stores}
+    earlier = weekly_totals(predictions[predictions["fold"] < FOLD_STARTS[-1]])
+    return {
+        "targets": TARGETS,
+        "safety": safety_by_target(earlier),
+        "stores": stores,
+    }
+
+
+def last_period(predictions: pd.DataFrame) -> dict:
+    """How the forecast did in the 28 days before the current ones.
+
+    Sales are given as store totals. For single products only the number of
+    weeks that sold more than forecast is given.
+    """
+    weekly = weekly_totals(predictions[predictions["fold"] == PREVIOUS_FOLD])
+    totals = weekly.groupby(["store_id", "week"])[["lightgbm", "units"]].sum().round()
+    weekly["too_low"] = weekly["units"] > weekly["lightgbm"]
+    too_low = weekly.groupby(["store_id", "item_id"])["too_low"].sum()
+    starts = pd.date_range(PREVIOUS_FOLD, periods=4, freq="7D")
+    return {
+        "weeks": [day.strftime("%Y-%m-%d") for day in starts],
+        "stores": {
+            store: {
+                "forecast": group["lightgbm"].astype(int).tolist(),
+                "sold": group["units"].astype(int).tolist(),
+                "weeks_too_low": too_low[store].astype(int).to_dict(),
+            }
+            for store, group in totals.groupby("store_id")
+        },
+    }
 
 
 def error_breakdown(predictions: pd.DataFrame) -> list[dict]:
@@ -144,6 +186,7 @@ def load_daily() -> tuple[pd.DataFrame, float]:
 def build(predictions: pd.DataFrame) -> dict:
     return {
         "planner": planner(predictions),
+        "last_period": last_period(predictions),
         "breakdown": error_breakdown(predictions),
         "patterns": sales_patterns(*load_daily()),
     }

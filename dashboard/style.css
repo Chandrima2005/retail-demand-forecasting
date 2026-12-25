@@ -79,6 +79,9 @@ h1 mark { display: inline-block; padding: 0 0.16em 0.06em; border-radius: 0.1em;
   cursor: pointer;
 }
 .picker div { position: relative; }
+.slider { max-width: 40rem; }
+.slider label { display: block; font-size: 1.2rem; font-weight: 600; }
+.slider input { width: 100%; height: 3.5rem; margin: 0; accent-color: var(--model); cursor: pointer; }
 .picker div:has(select)::after {
   content: ""; position: absolute; right: 1.3rem; bottom: 1.6rem; width: 0.55rem; height: 0.55rem; pointer-events: none;
   border: solid var(--text); border-width: 0 2px 2px 0; transform: rotate(45deg);
@@ -87,7 +90,6 @@ h1 mark { display: inline-block; padding: 0 0.16em 0.06em; border-radius: 0.1em;
   width: 100%; height: 3.5rem; padding: 0 1.1rem; border: 2px solid var(--text); border-radius: 6px;
   color: var(--text); background: var(--surface); font: 500 1.15rem "Hanken Grotesk", system-ui, sans-serif;
 }
-.picker input[type="range"] { width: 100%; height: 3.5rem; margin: 0; accent-color: var(--model); cursor: pointer; }
 .picker select:hover:enabled { background: var(--page); }
 .picker select:disabled { color: var(--muted); border-color: var(--line); background: transparent; cursor: not-allowed; opacity: 1; }
 
@@ -98,6 +100,7 @@ h1 mark { display: inline-block; padding: 0 0.16em 0.06em; border-radius: 0.1em;
 .tag { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 28px; background: var(--tag); color: #191919; }
 .tag-number { font: 700 1.5rem/1 var(--display); }
 .tag-number span { display: block; font-size: 6rem; line-height: 0.9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.first { margin-top: 0; }
 figure { margin: 0; min-width: 0; padding: 28px 28px 20px; }
 figcaption { font-weight: 600; margin-bottom: 12px; }
 
@@ -137,6 +140,20 @@ button.bar-row { cursor: pointer; }
 button.bar-row:hover, .bar-row[aria-pressed="true"] { background: var(--surface); }
 .bar-row strong { text-align: right; font-variant-numeric: tabular-nums; }
 .bar { display: block; height: 1rem; border-radius: 0 4px 4px 0; transition: width 0.2s; }
+
+/* Expected + extra = order */
+.sum { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 1rem; margin-top: 0.5rem; }
+.sum div { padding: 1.4rem; background: var(--surface); }
+.sum .extra { color: #191919; background: var(--tag); }
+.sum strong { display: block; font: 700 clamp(2.4rem, 5vw, 4rem)/1.1 var(--display); letter-spacing: -0.04em; }
+.sum span { font: 700 2rem/1 var(--display); }
+.risk { padding: 1.4rem; background: var(--surface); font-size: 1.25rem; line-height: 1.45; }
+.risk div { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.small {
+  margin-top: 1rem; padding: 0.8rem 1.3rem; border: 2px solid var(--text); border-radius: 999px;
+  color: var(--text); background: transparent; font: 600 1rem/1 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer;
+}
+.small:hover { color: var(--page); background: var(--text); }
 
 #details-button {
   margin: 2.5rem 0;
@@ -211,7 +228,8 @@ footer { color: var(--muted); padding-block: 56px 48px; }
   .weeks li:nth-child(n + 3) { border-top: 1px solid var(--line); }
   th, td { padding-right: 10px; }
   th, td:first-child { white-space: normal; }
-  .flow { grid-template-columns: 1fr; }
+  .flow, .sum { grid-template-columns: 1fr; }
+  .sum { gap: 0.4rem; text-align: center; }
   .bar-row { grid-template-columns: 1fr auto; gap: 0.3rem 1rem; }
   .bar-track { grid-row: 2; grid-column: 1 / -1; }
   .weeks.three { grid-template-columns: 1fr; }

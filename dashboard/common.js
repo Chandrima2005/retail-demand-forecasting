@@ -43,6 +43,22 @@ function niceStep(max) {
 }
 
 
+// FOODS_3_090 becomes "Food product 090", which is easier to read
+const itemName = (item) => `Food product ${item.split("_").at(-1)}`;
+const totalUnits = ({ forecast }) => forecast.reduce((sum, value) => sum + value, 0);
+// Same rule as order_quantity in src/demand/simulate.py
+const orderQuantity = (expected, safety) => Math.ceil(expected + safety * Math.sqrt(expected + 1));
+
+// Fill a product list for one store, best sellers first, keeping the current choice
+function fillProducts(select, items) {
+  const previous = select.value;
+  const names = Object.keys(items).sort((a, b) => totalUnits(items[b]) - totalUnits(items[a]));
+  select.replaceChildren(
+    new Option("Select a product (best sellers first)", ""),
+    ...names.map((name) => new Option(itemName(name), name)));
+  select.value = names.includes(previous) ? previous : "";
+}
+
 // Rows of "colour key, value, name" shown beside the pointer
 function showTooltip(chart, position, title, rows) {
   tooltip.replaceChildren(element("div", title));

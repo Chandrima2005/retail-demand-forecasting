@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Order planner</title>
-  <meta name="description" content="See how spare stock trades empty shelves for waste, by Chandrima Das.">
+  <meta name="description" content="Decide how much extra stock to order and what it could cost, by Chandrima Das.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,56 +23,109 @@
   </nav>
 
   <main class="wrap">
-    <h1>How much spare stock is <mark>worth ordering?</mark></h1>
-    <p class="intro">Spare stock means fewer empty shelves, but more food thrown away. Compare how much each forecasting method needs.</p>
+    <h1>How much extra stock is <mark>worth the risk?</mark></h1>
+    <p class="intro">A forecast can be wrong. Extra stock protects you when more people come, but costs money when they don't.</p>
     <p id="error" class="error" role="alert" hidden></p>
 
     <form class="picker" autocomplete="off" onsubmit="return false">
       <div>
-        <label for="store">Store</label>
-        <select id="store"><option value="all">All three stores</option></select>
+        <label for="store">1. Choose a store</label>
+        <select id="store"><option value="">Select a store</option></select>
       </div>
+      <div>
+        <label for="item">2. Choose a product</label>
+        <select id="item" disabled><option value="">Select a store first</option></select>
+      </div>
+    </form>
+    <p id="prompt" class="prompt" role="status"></p>
+
+    <div id="plan" hidden>
+      <h2 class="first">Choose how many customers to serve</h2>
       <div class="slider">
-        <label for="target">Share of demand to meet: <output id="target-value" for="target"></output></label>
+        <label for="target">Serve <output id="target-value" for="target"></output> out of 100 customers</label>
         <input id="target" type="range" min="80" max="99" value="95">
       </div>
-    </form>
-
-    <h2>Food wasted at this level</h2>
-    <div id="waste-bars" class="bars"></div>
-    <p id="waste-summary" class="note" role="status"></p>
-
-    <h2>Waste rises fast near 100%</h2>
-    <p class="note">Units wasted over 28 days for each share of demand met.</p>
-    <div id="waste-legend" class="legend"></div>
-    <div id="waste-chart" class="chart tall"></div>
-
-    <h2>What is the cheapest level?</h2>
-    <p class="note">Enter what each mistake costs. The starting values are only examples.</p>
-    <form class="picker" autocomplete="off" onsubmit="return false">
-      <div>
-        <label for="waste-cost">Cost of one wasted unit ($)</label>
-        <input id="waste-cost" type="number" min="0" step="0.1" value="1">
+      <div class="sum" role="status">
+        <div><p>Expected sales</p><strong id="expected"></strong></div>
+        <span aria-label="plus">+</span>
+        <div class="extra"><p>Extra, to be safe</p><strong id="extra"></strong></div>
+        <span aria-label="equals">=</span>
+        <div><p>Order</p><strong id="order"></strong></div>
       </div>
-      <div>
-        <label for="lost-cost">Profit lost on one missed sale ($)</label>
-        <input id="lost-cost" type="number" min="0" step="0.1" value="3">
-      </div>
-    </form>
-    <div id="cost-table" class="scroll"></div>
-    <p id="cost-summary" class="note" role="status"></p>
+      <p class="note">Units over four weekly orders, <span id="period"></span>.</p>
 
-    <section class="aside">
-      <h2>How these numbers are made</h2>
-      <p>This is a simulation on the final 28 days, not a measured saving. Each product is ordered once a week,
-        unsold food is thrown away at the end of the week, and recorded sales stand in for demand. For every
-        method, spare stock is raised until it meets the chosen share of demand, so all three are compared at
-        the same level. A real store would have to set the level in advance.</p>
-      <h2>Why a simple rule can win here</h2>
-      <p>The model's sales inputs are at least 28 days old, so one model can forecast all four weeks. Copying the
-        same weekday uses sales from the week just before the forecast. That fresher view helps when sales are
-        changing, and it is the first thing I would add to the model.</p>
-    </section>
+      <h2>How wrong was the forecast last time?</h2>
+      <p id="item-review"></p>
+      <p class="note">All products in <span id="review-store"></span>, for the four weeks before this forecast:</p>
+      <div id="review-table" class="scroll"></div>
+      <p id="review-summary" class="note"></p>
+
+      <h2>What could the extra cost you?</h2>
+      <div class="picker">
+        <div>
+          <label for="unit-loss">Loss on one unsold unit ($)</label>
+          <input id="unit-loss" type="number" min="0" step="0.1" value="1">
+        </div>
+        <div>
+          <label for="budget">Most you are willing to lose ($)</label>
+          <input id="budget" type="number" min="0" step="1" placeholder="For example 100">
+        </div>
+      </div>
+      <div class="risk" role="status">
+        <p id="loss-text"></p>
+        <div id="budget-result" hidden>
+          <p id="budget-text"></p>
+          <button id="use-budget" type="button" class="small">Use this level</button>
+        </div>
+      </div>
+      <p class="note">If fewer units sell than expected, more is left over and the loss is higher.</p>
+    </div>
+
+    <button id="details-button" type="button" aria-expanded="false" aria-controls="details">Show the details</button>
+
+    <div id="details" hidden>
+      <h2 class="first">Who throws away the least?</h2>
+      <p class="note">Three ways to guess sales for <span id="compare-store"></span>, all products together, serving
+        <span id="compare-target"></span> out of 100 customers. A shorter bar is better.</p>
+      <div id="waste-bars" class="bars"></div>
+      <p id="waste-summary" class="note"></p>
+
+      <h2>Find the cheapest level</h2>
+      <p class="note">Enter what each mistake costs. The starting values are only examples.</p>
+      <form class="picker" autocomplete="off" onsubmit="return false">
+        <div>
+          <label for="waste-cost">Cost of one unit thrown away ($)</label>
+          <input id="waste-cost" type="number" min="0" step="0.1" value="1">
+        </div>
+        <div>
+          <label for="lost-cost">Profit lost on one missed sale ($)</label>
+          <input id="lost-cost" type="number" min="0" step="0.1" value="3">
+        </div>
+      </form>
+      <div id="cost-table" class="scroll"></div>
+      <p id="cost-summary" class="note" role="status"></p>
+
+      <h2>Serving the last few customers costs the most</h2>
+      <p class="note">Units thrown away over 28 days at each level.</p>
+      <div id="waste-legend" class="legend"></div>
+      <div id="waste-chart" class="chart tall"></div>
+
+      <section class="aside">
+        <h2>How the extra is set</h2>
+        <p>"95 out of 100" means 95% of the units customers want are on the shelf, across all products together. The
+          extra for each level comes from the eight weeks before this forecast: it is the smallest amount that would
+          have met that level then. One product can do better or worse than the average.</p>
+        <h2>How the comparison is made</h2>
+        <p>This is a simulation on the final 28 days, not a measured saving. Each product is ordered once a week,
+          unsold food is thrown away at the end of the week, and recorded sales stand in for demand. For every
+          method, spare stock is raised until it meets the chosen share of demand (the fill rate, in units), so all
+          three are compared at the same level. A real store would have to set the level in advance.</p>
+        <h2>Why a simple rule can win here</h2>
+        <p>The model's sales inputs are at least 28 days old, so one model can forecast all four weeks. Copying last
+          week uses sales from just before the forecast. That fresher view helps when sales are changing, and it is
+          the first thing I would add to the model.</p>
+      </section>
+    </div>
   </main>
 
   <footer class="wrap">

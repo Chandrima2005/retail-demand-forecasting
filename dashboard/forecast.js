@@ -39,15 +39,8 @@ function drawDaily(container, series, digits, description) {
   });
 }
 
-// FOODS_3_090 becomes "Food product 090", which is easier to read
-const itemName = (item) => `Food product ${item.split("_").at(-1)}`;
-const totalUnits = ({ forecast }) => forecast.reduce((sum, value) => sum + value, 0);
-
-// Same rule as order_quantity in src/demand/simulate.py
-const suggestedOrder = (expected) => {
-  const { safety } = summary.simulation.find((row) => row.model === "lightgbm");
-  return Math.ceil(expected + safety * Math.sqrt(expected + 1));
-};
+const suggestedOrder = (expected) =>
+  orderQuantity(expected, summary.simulation.find((row) => row.model === "lightgbm").safety);
 
 function showItem() {
   const item = byId("item").value;
@@ -69,6 +62,9 @@ function showItem() {
   byId("compare-item").textContent = itemName(item).toLowerCase();
   drawLegend(byId("compare-legend"), others);
   drawDaily(byId("compare-chart"), others, 1, `Expected units per day of ${itemName(item)} in each store`);
+
+  const choice = new URLSearchParams({ store: byId("store").value, item });
+  byId("planner-link").href = `planner.html?${choice}`;
 
   byId("driver-item").textContent = `${itemName(item)} (${item})`;
   byId("drivers").replaceChildren(...drivers.map(({ feature, effect }) => {
@@ -105,18 +101,6 @@ function showStore() {
   drawLegend(byId("store-legend"), series);
   const rows = forecasts.dates.map((date, i) => [formatDate(date), ...series.map((s) => formatNumber(s.values[i]))]);
   drawTable(byId("store-table"), ["Date", ...series.map((s) => s.name)], rows);
-}
-
-function fillItems() {
-  const previous = byId("item").value;
-  const items = Object.entries(forecasts.stores[byId("store").value])
-    .map(([name, item]) => ({ name, total: totalUnits(item) }))
-    .sort((a, b) => b.total - a.total);
-  byId("item").replaceChildren(
-    new Option("Select a product (best sellers first)", ""),
-    ...items.map(({ name }) => new Option(itemName(name), name)));
-  // Keep the same product when the store changes
-  byId("item").value = items.some(({ name }) => name === previous) ? previous : "";
 }
 
 // Nothing is drawn until the visitor has made the choices it depends on
@@ -214,7 +198,7 @@ function setUp(...files) {
   });
   byId("accuracy").addEventListener("toggle", update);
   byId("store").addEventListener("change", () => {
-    if (byId("store").value) fillItems();
+    if (byId("store").value) fillProducts(byId("item"), forecasts.stores[byId("store").value]);
     else byId("item").replaceChildren(new Option("Select a store first", ""));
     update();
   });
