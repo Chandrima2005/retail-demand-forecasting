@@ -62,13 +62,17 @@
       <div class="why-extra">
         <div class="heading-row">
           <h2>Why order extra?</h2>
-          <a class="button" href="#risk">Choose the extra based on your risk</a>
+          <a class="action" href="#risk">Set your own extra <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5l5 5 5-5"/></svg></a>
         </div>
         <p id="extra-reason"></p>
         <p>The extra is there so those customers don't leave with nothing. It is set to serve about
           <span id="extra-level"></span> out of 100 customers. More extra is safer, but unsold food costs money.</p>
         <p>All products in <span id="review-store"></span>, for the four weeks before this forecast:</p>
         <div id="review-table" class="scroll"></div>
+        <div class="ask">
+          <p>We suggest <strong id="ask-extra"></strong> extra units. Want more, or less?</p>
+          <a class="action" href="#risk">Set your own extra <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5l5 5 5-5"/></svg></a>
+        </div>
       </div>
 
       <section id="risk">
@@ -100,7 +104,7 @@
       <section id="final" class="final" tabindex="-1" hidden>
         <div class="heading-row">
           <h2>Your final plan</h2>
-          <button type="button" class="small unlock">Change the plan</button>
+          <button type="button" class="action unlock">Change the plan <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V3M3 7.5l5-5 5 5"/></svg></button>
         </div>
         <p id="final-summary"></p>
         <div class="sum">
@@ -111,7 +115,10 @@
           <div class="total"><p>Order</p><strong id="final-order"></strong></div>
         </div>
         <div id="final-table" class="scroll"></div>
-        <button type="button" class="small unlock">Change the plan</button>
+        <div class="ask">
+          <p>Not happy with this plan? You can go back and choose again.</p>
+          <button type="button" class="action unlock">Change the plan <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V3M3 7.5l5-5 5 5"/></svg></button>
+        </div>
       </section>
 
       <h2>How <span id="compare-item"></span> compares across stores</h2>

@@ -56,6 +56,7 @@ function showItem() {
     return week;
   }));
   byId("tag-extra").textContent = `+ ${formatNumber(sumOf(weeks, "extra"))}`;
+  byId("ask-extra").textContent = formatNumber(sumOf(weeks, "extra"));
   byId("tag-order").textContent = formatNumber(sumOf(weeks, "order"));
   showRisk(forecast, dates);
 
