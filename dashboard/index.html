@@ -44,7 +44,11 @@
         <div class="tag">
           <p id="tag-item"></p>
           <p class="tag-number"><span id="tag-total"></span> units</p>
-          <p>expected sales<br><span id="period"></span></p>
+          <p>expected to sell, <span id="period"></span></p>
+          <dl class="tag-sum">
+            <dt>Extra, to be safe</dt><dd><a class="to-planner" id="tag-extra" href="planner.html"></a></dd>
+            <dt>Total to order</dt><dd id="tag-order"></dd>
+          </dl>
         </div>
         <figure>
           <figcaption>Expected sales per day</figcaption>
@@ -53,8 +57,14 @@
       </div>
       <h2>How many to order each week</h2>
       <ol id="weeks" class="weeks"></ol>
-      <p class="note">Orders include spare stock, so the shelf is less likely to run empty on a busy day.
-        <a id="planner-link" href="planner.html">Decide how much extra to order</a>.</p>
+
+      <div class="why-extra">
+        <h2>Why order extra?</h2>
+        <p id="extra-reason"></p>
+        <p>The extra is there so those customers don't leave with nothing. It is set to serve about
+          <span id="extra-level"></span> out of 100 customers. More extra is safer, but unsold food costs money.</p>
+        <a class="to-planner button" id="planner-link" href="planner.html">Choose your own extra</a>
+      </div>
 
       <h2>How <span id="compare-item"></span> compares across stores</h2>
       <div id="compare-legend" class="legend"></div>

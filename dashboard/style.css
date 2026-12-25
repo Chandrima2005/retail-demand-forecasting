@@ -141,6 +141,18 @@ button.bar-row:hover, .bar-row[aria-pressed="true"] { background: var(--surface)
 .bar-row strong { text-align: right; font-variant-numeric: tabular-nums; }
 .bar { display: block; height: 1rem; border-radius: 0 4px 4px 0; transition: width 0.2s; }
 
+.tag-sum { grid-template-columns: 1fr auto; gap: 0.5rem 1rem; padding-top: 1rem; border-top: 2px solid #191919; }
+.tag-sum dt { font-weight: 500; }
+.tag-sum dd { font: 700 1.5rem/1.1 var(--display); text-align: right; }
+.why-extra { margin-top: 1.6rem; padding: 1.6rem; background: var(--surface); }
+.why-extra h2 { margin: 0 0 0.8rem; }
+.why-extra p { max-width: 68ch; margin-bottom: 0.8rem; }
+.button {
+  display: inline-block; margin-top: 0.4rem; padding: 0.95rem 1.6rem; border: 2px solid var(--text); border-radius: 999px;
+  color: var(--page); background: var(--text); font-weight: 600; line-height: 1; text-decoration: none;
+}
+.button:hover { color: var(--text); background: transparent; }
+
 /* Expected + extra = order */
 .sum { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 1rem; margin-top: 0.5rem; }
 .sum div { padding: 1.4rem; background: var(--surface); }
@@ -234,8 +246,8 @@ footer { color: var(--muted); padding-block: 56px 48px; }
   .bar-track { grid-row: 2; grid-column: 1 / -1; }
   .weeks.three { grid-template-columns: 1fr; }
   .weeks.three li, .weeks.three > div { padding-left: 0; border-left: 0; }
-  dl { grid-template-columns: 1fr; gap: 4px; }
-  dd { margin-bottom: 14px; }
+  .answer dl { grid-template-columns: 1fr; gap: 4px; }
+  .answer dd { margin-bottom: 14px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

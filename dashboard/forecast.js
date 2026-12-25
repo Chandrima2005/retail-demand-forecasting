@@ -50,21 +50,38 @@ function showItem() {
   byId("tag-total").textContent = formatNumber(totalUnits({ forecast }));
   drawDaily(byId("item-chart"), [{ name: "Expected units", values: forecast, color: "var(--model)" }], 1, "Expected units per day");
 
+  const choice = new URLSearchParams({ store: byId("store").value, item });
+  const plannerUrl = `planner.html?${choice}`;
+  let order = 0;
   byId("weeks").replaceChildren(...[0, 7, 14, 21].map((first) => {
     const expected = totalUnits({ forecast: forecast.slice(first, first + 7) });
+    const weekOrder = suggestedOrder(expected);
+    order += weekOrder;
     const week = element("li", `${formatDate(dates[first])} to ${formatDate(dates[first + 6])}`);
-    week.append(element("strong", formatNumber(suggestedOrder(expected))), element("span", `${formatNumber(expected)} expected to sell`));
+    const extra = element("a", `+ ${formatNumber(weekOrder - Math.round(expected))} extra`);
+    extra.href = plannerUrl;
+    week.append(element("strong", formatNumber(weekOrder)), element("span", `${formatNumber(expected)} expected `), extra);
     return week;
   }));
+  byId("tag-extra").textContent = `+ ${formatNumber(order - Math.round(totalUnits({ forecast })))}`;
+  byId("tag-order").textContent = formatNumber(order);
+  document.querySelectorAll(".to-planner").forEach((link) => { link.href = plannerUrl; });
+
+  // Share of product weeks in the last period that sold more than forecast
+  const last = explore.last_period.stores[byId("store").value].weeks_too_low;
+  const counts = Object.values(last);
+  const share = counts.reduce((sum, weeks) => sum + weeks, 0) / (4 * counts.length);
+  byId("extra-reason").textContent =
+    `A forecast is never exact. In the last 4 weeks, products in ${STORE_NAMES[byId("store").value]} sold more than ` +
+    `expected ${formatPercent(share, 0)} of the time` +
+    (last[item] === undefined ? "." : `, and ${itemName(item).toLowerCase()} did so in ${last[item]} of the 4 weeks.`);
+  byId("extra-level").textContent = Math.round(summary.target_fill_rate * 100);
 
   const others = Object.entries(forecasts.stores).filter(([, items]) => items[item]).map(([store, items]) =>
     ({ name: STORE_NAMES[store], color: STORE_COLORS[store], values: items[item].forecast }));
   byId("compare-item").textContent = itemName(item).toLowerCase();
   drawLegend(byId("compare-legend"), others);
   drawDaily(byId("compare-chart"), others, 1, `Expected units per day of ${itemName(item)} in each store`);
-
-  const choice = new URLSearchParams({ store: byId("store").value, item });
-  byId("planner-link").href = `planner.html?${choice}`;
 
   byId("driver-item").textContent = `${itemName(item)} (${item})`;
   byId("drivers").replaceChildren(...drivers.map(({ feature, effect }) => {
