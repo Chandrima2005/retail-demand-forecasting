@@ -143,16 +143,17 @@ button.bar-row:hover, .bar-row[aria-pressed="true"] { background: var(--surface)
 .tag-sum dt { font-weight: 500; }
 .tag-sum dd { font: 700 1.9rem/1.1 var(--display); text-align: right; }
 .why-extra { margin-top: 1.6rem; padding: 1.6rem; background: var(--surface); }
-/* Buttons that lead to a choice: yellow, outlined, with an arrow showing where they go */
+/* Buttons that lead to a choice: black with a yellow glow, and an arrow showing where they go */
 .action {
   display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.9rem 1.5rem;
-  border: 2px solid #191919; border-radius: 999px; box-shadow: 0 4px 0 #191919;
-  color: #191919; background: var(--tag); font: 700 1.05rem/1.1 "Hanken Grotesk", system-ui, sans-serif;
+  border: 2px solid var(--tag); border-radius: 999px;
+  box-shadow: 0 0 0 4px rgb(255 217 46 / 0.35), 0 6px 26px rgb(255 217 46 / 0.75);
+  color: var(--tag); background: #191919; font: 700 1.05rem/1.1 "Hanken Grotesk", system-ui, sans-serif;
   text-decoration: none; cursor: pointer;
 }
 .action svg { flex: none; width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.action:hover { background: #ffe566; }
-.action:active { transform: translateY(4px); box-shadow: none; }
+.action:hover { color: #191919; background: var(--tag); }
+.action:active { transform: translateY(3px); }
 .ask {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem;
   margin-top: 1.6rem; padding-top: 1.4rem; border-top: 2px solid var(--text);
@@ -287,9 +288,12 @@ footer { color: var(--muted); padding-block: 56px 48px; }
 @media (prefers-reduced-motion: no-preference) {
   .draw { animation: draw 0.7s ease-out; }
   @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
-}
-
-@media (prefers-color-scheme: dark) {
-  .action { box-shadow: 0 4px 0 #8a7410; }
-  .action:active { box-shadow: none; }
+  /* The buttons grow and shrink slowly, and the arrow moves the way it points. They hold still under the pointer. */
+  .action { animation: grow 2.4s ease-in-out infinite; }
+  .action svg { animation: arrow-down 1.2s ease-in-out infinite; }
+  .unlock svg { animation-name: arrow-up; }
+  .action:hover, .action:hover svg { animation-play-state: paused; }
+  @keyframes grow { 50% { scale: 1.05; } }
+  @keyframes arrow-down { 50% { transform: translateY(5px); } }
+  @keyframes arrow-up { 50% { transform: translateY(-5px); } }
 }
