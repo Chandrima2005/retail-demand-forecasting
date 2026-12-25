@@ -1,34 +1,5 @@
+/* Dark is the default for everyone. The button in the menu switches to light. */
 :root {
-  color-scheme: light;
-  --page: #f4f6f8;
-  --surface: #ffffff;
-  --text: #191919;
-  --muted: #5c5c5c;
-  --line: #d3d8de;
-  --actual: #5c5c5c;
-  --model: #257de0;
-  --baseline: #f47230;
-  --third: #00b894;
-  --tag: #ffd92e;
-  --display: "Bricolage Grotesque", system-ui, sans-serif;
-}
-
-/* Dark colours: used when the system is dark, or when the visitor picks dark with the button */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --page: #191919;
-    --surface: #242424;
-    --text: #efefef;
-    --muted: #a6a6a6;
-    --line: #3d4247;
-    --actual: #b5b5b5;
-    --model: #338ced;
-    --baseline: #e76624;
-    --third: #00a888;
-  }
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
   --page: #191919;
   --surface: #242424;
@@ -39,7 +10,22 @@
   --model: #338ced;
   --baseline: #e76624;
   --third: #00a888;
+  --tag: #ffd92e;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
 }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f4f6f8;
+  --surface: #ffffff;
+  --text: #191919;
+  --muted: #5c5c5c;
+  --line: #d3d8de;
+  --actual: #5c5c5c;
+  --model: #257de0;
+  --baseline: #f47230;
+  --third: #00b894;
+}
+
 
 /* Everything is sized in rem, so the whole page grows on larger screens */
 html { font-size: clamp(17px, 12px + 0.4vw, 20px); }
@@ -64,11 +50,19 @@ nav div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
 nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 nav .name { font-weight: 600; }
+/* Sun and moon switch: the yellow ball sits on the one in use */
 #theme {
-  min-height: 2.6rem; padding: 0 1rem; border: 2px solid var(--text); border-radius: 999px;
-  color: var(--text); background: transparent; font: 600 1rem/1 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer;
+  position: relative; display: inline-flex; align-items: center; justify-content: space-between; width: 84px; height: 44px; padding: 0 11px;
+  border: 2px solid var(--text); border-radius: 999px; color: var(--text); background: transparent; cursor: pointer;
 }
-#theme:hover { color: #191919; background: var(--tag); border-color: #191919; }
+#theme::before {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--tag); transform: translateX(40px);
+}
+[data-theme="light"] #theme::before { transform: none; }
+#theme svg { position: relative; width: 19px; height: 19px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#theme .moon, [data-theme="light"] #theme .sun { color: #191919; }
+[data-theme="light"] #theme .moon { color: inherit; }
 nav [aria-current] { text-decoration: underline; text-decoration-color: var(--tag); text-decoration-thickness: 4px; text-underline-offset: 7px; }
 
 h2 { font: 700 1.6rem/1.2 var(--display); letter-spacing: -0.015em; margin: 3.5rem 0 1rem; }
@@ -319,6 +313,7 @@ footer { color: var(--muted); padding-block: 56px 48px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  #theme::before { transition: transform 0.25s; }
   .draw { animation: draw 0.7s ease-out; }
   @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
   /* The buttons grow and shrink slowly, and the arrow moves the way it points. They hold still under the pointer. */

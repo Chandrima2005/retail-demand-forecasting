@@ -1,23 +1,20 @@
-// Light and dark. It follows the system until the visitor picks one, and the pick is kept in this browser.
+// Everyone starts in dark mode. A visitor who switches to light gets light again next time in the same browser.
 // This file loads in the head, so the page never flashes the wrong colours.
 {
   const root = document.documentElement;
-  const system = matchMedia("(prefers-color-scheme: dark)");
-  const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : system.matches);
+  const isLight = () => root.dataset.theme === "light";
   try {
-    const saved = localStorage.getItem("theme");
-    if (saved === "dark" || saved === "light") root.dataset.theme = saved;
+    if (localStorage.getItem("theme") === "light") root.dataset.theme = "light";
   } catch { /* storage is off, so the pick lasts until the page closes */ }
 
   document.addEventListener("DOMContentLoaded", () => {
     const button = document.getElementById("theme");
-    const label = () => { button.textContent = isDark() ? "Light mode" : "Dark mode"; };
+    const update = () => button.setAttribute("aria-checked", !isLight());
     button.addEventListener("click", () => {
-      root.dataset.theme = isDark() ? "light" : "dark";
+      root.dataset.theme = isLight() ? "dark" : "light";
       try { localStorage.setItem("theme", root.dataset.theme); } catch { /* as above */ }
-      label();
+      update();
     });
-    system.addEventListener("change", label);
-    label();
+    update();
   });
 }
