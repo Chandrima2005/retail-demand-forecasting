@@ -41,13 +41,15 @@
     <div id="result" hidden>
       <div class="forecast">
         <div class="tag">
-          <p id="tag-item"></p>
-          <p class="tag-number"><span id="tag-total"></span> units</p>
-          <p>expected to sell, <span id="period"></span></p>
+          <div>
+            <p id="tag-item" class="tag-name"></p>
+            <p id="period"></p>
+          </div>
           <dl class="tag-sum">
+            <dt>Expected to sell</dt><dd id="tag-total"></dd>
             <dt>Extra, to be safe</dt><dd><a id="tag-extra" href="#risk"></a></dd>
-            <dt>Total to order</dt><dd id="tag-order"></dd>
           </dl>
+          <p class="tag-order">Suggested order <strong id="tag-order"></strong> units</p>
         </div>
         <figure>
           <figcaption>Expected sales per day</figcaption>
@@ -58,7 +60,10 @@
       <ol id="weeks" class="weeks"></ol>
 
       <div class="why-extra">
-        <h2>Why order extra?</h2>
+        <div class="heading-row">
+          <h2>Why order extra?</h2>
+          <a class="button" href="#risk">Choose the extra based on your risk</a>
+        </div>
         <p id="extra-reason"></p>
         <p>The extra is there so those customers don't leave with nothing. It is set to serve about
           <span id="extra-level"></span> out of 100 customers. More extra is safer, but unsold food costs money.</p>
@@ -75,14 +80,14 @@
         </div>
         <div class="options">
           <fieldset id="option-customers">
-            <legend>Option 1: choose how many customers to serve</legend>
+            <legend><strong>Option 1</strong> Choose how many customers to serve</legend>
             <label for="target">Serve <output id="target-value" for="target"></output> out of 100 customers</label>
             <input id="target" type="range" min="80" max="99" value="95">
             <p class="outcome" role="status"></p>
             <button type="button" class="button">Lock this plan</button>
           </fieldset>
           <fieldset id="option-budget">
-            <legend>Option 2: choose the most you can lose</legend>
+            <legend><strong>Option 2</strong> Choose the most you can lose</legend>
             <label for="budget">Most I can lose ($)</label>
             <input id="budget" type="number" min="0" step="1" value="100">
             <p class="outcome" role="status"></p>
@@ -93,7 +98,10 @@
       </section>
 
       <section id="final" class="final" tabindex="-1" hidden>
-        <h2>Your final plan</h2>
+        <div class="heading-row">
+          <h2>Your final plan</h2>
+          <button type="button" class="small unlock">Change the plan</button>
+        </div>
         <p id="final-summary"></p>
         <div class="sum">
           <div><p>Expected sales</p><strong id="final-expected"></strong></div>
@@ -103,7 +111,7 @@
           <div class="total"><p>Order</p><strong id="final-order"></strong></div>
         </div>
         <div id="final-table" class="scroll"></div>
-        <button id="unlock" type="button" class="small">Change the plan</button>
+        <button type="button" class="small unlock">Change the plan</button>
       </section>
 
       <h2>How <span id="compare-item"></span> compares across stores</h2>

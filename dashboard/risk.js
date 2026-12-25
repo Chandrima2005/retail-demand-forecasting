@@ -71,10 +71,10 @@ function createRisk({ targets, safety }) {
 
   for (const id of ["target", "budget", "unit-loss"]) byId(id).addEventListener("input", update);
   options.forEach((option, i) => option.querySelector("button").addEventListener("click", () => lock(i)));
-  byId("unlock").addEventListener("click", () => {
+  document.querySelectorAll(".unlock").forEach((button) => button.addEventListener("click", () => {
     unlock();
     byId("risk").scrollIntoView();
-  });
+  }));
 
   // A new product or store starts a new plan
   return (newForecast, newDates) => {
