@@ -13,8 +13,9 @@
   --display: "Bricolage Grotesque", system-ui, sans-serif;
 }
 
+/* Dark colours: used when the system is dark, or when the visitor picks dark with the button */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --page: #191919;
     --surface: #242424;
@@ -26,6 +27,18 @@
     --baseline: #e76624;
     --third: #00a888;
   }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #191919;
+  --surface: #242424;
+  --text: #efefef;
+  --muted: #a6a6a6;
+  --line: #3d4247;
+  --actual: #b5b5b5;
+  --model: #338ced;
+  --baseline: #e76624;
+  --third: #00a888;
 }
 
 /* Everything is sized in rem, so the whole page grows on larger screens */
@@ -46,10 +59,16 @@ p { margin: 0; }
 :focus-visible { outline: 3px solid var(--model); outline-offset: 3px; }
 
 nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 24px; }
-nav div { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+nav { align-items: center; }
+nav div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
 nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 nav .name { font-weight: 600; }
+#theme {
+  min-height: 2.6rem; padding: 0 1rem; border: 2px solid var(--text); border-radius: 999px;
+  color: var(--text); background: transparent; font: 600 1rem/1 "Hanken Grotesk", system-ui, sans-serif; cursor: pointer;
+}
+#theme:hover { color: #191919; background: var(--tag); border-color: #191919; }
 nav [aria-current] { text-decoration: underline; text-decoration-color: var(--tag); text-decoration-thickness: 4px; text-underline-offset: 7px; }
 
 h2 { font: 700 1.6rem/1.2 var(--display); letter-spacing: -0.015em; margin: 3.5rem 0 1rem; }

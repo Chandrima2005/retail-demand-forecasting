@@ -16,7 +16,8 @@ function setUp({ patterns }) {
     drawLegend(byId("weekly-legend"), sales);
     drawChart(byId("weekly-chart"), {
       labels: weeks.map((i) => `Year ${Math.floor(i / 52) + 1}, week ${(i % 52) + 1}`),
-      ticks: Object.fromEntries(weeks.filter((i) => i % 52 === 0 && i + 20 < weeks.length).map((i) => [i, `Year ${i / 52 + 1}`])),
+      // Every second year when there is little room
+      ticks: Object.fromEntries(weeks.filter((i) => i % (byId("weekly-chart").clientWidth < 460 ? 104 : 52) === 0 && i + 20 < weeks.length).map((i) => [i, `Year ${i / 52 + 1}`])),
       series: sales, format: (value) => formatNumber(value), description: "Units sold per week in each store",
     });
 
