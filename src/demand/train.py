@@ -1,11 +1,16 @@
-"""Train LightGBM and score it on the same windows as the baselines."""
+"""Train LightGBM, score it on three windows and log the run to MLflow."""
+import argparse
+
 import duckdb
 import lightgbm as lgb
+import mlflow
 import pandas as pd
 
 from demand.baseline import DB_PATH, FOLD_STARTS
 from demand.metrics import bias, store_mape, wape
 
+TRACKING_URI = "sqlite:///mlflow.db"
+EXPERIMENT = "demand-forecasting"
 TRAIN_FROM = "2014-01-01"
 CATEGORICAL = ["item_id", "store_id", "event_name"]
 FEATURES = CATEGORICAL + [
@@ -32,7 +37,6 @@ PARAMS = {
 NUM_ROUNDS = 400
 
 
-# NEW: print progress every 50 rounds
 def show_progress(env) -> None:
     done = env.iteration + 1
     if done % 50 == 0:
@@ -57,7 +61,6 @@ def train_and_predict(df: pd.DataFrame, start: str) -> pd.DataFrame:
     test = df[df["date"].between(first_day, last_day)].copy()
 
     data = lgb.Dataset(train[FEATURES], label=train["units"])
-    # NEW: callbacks shows progress while training
     model = lgb.train(
         PARAMS,
         data,
@@ -68,25 +71,45 @@ def train_and_predict(df: pd.DataFrame, start: str) -> pd.DataFrame:
     return test
 
 
-def main() -> None:
-    df = load_features()
+def run_backtest(df: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for start in FOLD_STARTS:
         test = train_and_predict(df, start)
         rows.append(
             {
                 "fold": start,
-                "n_rows": len(test),
                 "wape": wape(test["units"], test["lightgbm"]),
                 "bias": bias(test["units"], test["lightgbm"]),
                 "store_mape": store_mape(test, "lightgbm"),
             }
         )
         print(f"{start} done")
-    results = pd.DataFrame(rows)
-    print(results.round(3).to_string(index=False))
-    print()
-    print(results[["wape", "bias", "store_mape"]].mean().round(3))
+    return pd.DataFrame(rows).set_index("fold")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--name", required=True, help="Name of this experiment")
+    args = parser.parse_args()
+
+    mlflow.set_tracking_uri(TRACKING_URI)
+    mlflow.set_experiment(EXPERIMENT)
+    with mlflow.start_run(run_name=args.name):
+        mlflow.log_params(PARAMS)
+        mlflow.log_param("num_rounds", NUM_ROUNDS)
+        mlflow.log_param("train_from", TRAIN_FROM)
+        mlflow.log_param("features", ", ".join(FEATURES))
+
+        results = run_backtest(load_features())
+        # Choose models on the first two windows; the last is the final test
+        validation = results.iloc[:-1].mean()
+        final_test = results.iloc[-1]
+        mlflow.log_metrics({f"val_{k}": v for k, v in validation.items()})
+        mlflow.log_metrics({f"test_{k}": v for k, v in final_test.items()})
+
+    print(results.round(3))
+    print("\nValidation average (use this to choose models)")
+    print(validation.round(3).to_string())
 
 
 if __name__ == "__main__":

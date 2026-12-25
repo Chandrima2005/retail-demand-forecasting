@@ -3,3 +3,4 @@ data/
 mlruns/
 __pycache__/
 *.egg-info/
+mlflow.db

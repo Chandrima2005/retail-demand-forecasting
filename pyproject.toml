@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "demand"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["duckdb", "pandas", "lightgbm"]
+dependencies = ["duckdb", "pandas", "lightgbm", "mlflow"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
