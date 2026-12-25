@@ -173,7 +173,21 @@ button.button { font: 600 1rem/1 "Hanken Grotesk", system-ui, sans-serif; cursor
 /* Two ways to choose the risk */
 #risk { scroll-margin-top: 1rem; }
 #risk label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
-.field { max-width: 24rem; margin: 1.2rem 0; }
+/* The loss is needed by both options, so it sits above them in its own glowing box */
+.loss {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+  margin: 1.4rem 0 1.8rem; padding: 1.4rem 1.5rem; border: 3px solid var(--tag); border-radius: 6px; background: var(--surface);
+  box-shadow: 0 0 0 4px rgb(255 217 46 / 0.35), 0 6px 26px rgb(255 217 46 / 0.6);
+}
+.loss > div:first-child { flex: 1 1 18rem; min-width: 0; }
+#risk .loss label { margin: 0; font-size: 1.2rem; font-weight: 700; }
+.loss p { margin: 0.2rem 0 0; color: var(--muted); }
+.money {
+  display: flex; flex: 0 1 12rem; align-items: center; gap: 0.5rem; padding: 0 0.9rem;
+  border: 2px solid var(--text); border-radius: 6px; background: var(--page); font: 700 1.6rem/1 var(--display);
+}
+.money:focus-within { outline: 3px solid var(--model); outline-offset: 2px; }
+.money input[type="number"] { width: 100%; min-width: 0; padding: 0.8rem 0; border: 0; outline: 0; color: inherit; background: none; font: inherit; }
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
 fieldset { min-width: 0; margin: 0; padding: 1.5rem; border: 2px solid var(--line); border-radius: 6px; background: var(--surface); }
 fieldset.chosen { border-color: var(--text); }

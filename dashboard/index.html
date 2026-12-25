@@ -77,10 +77,13 @@
 
       <section id="risk">
         <h2>Decide your risk</h2>
-        <p>What do you lose when one extra unit stays unsold? Then use either option and lock it.</p>
-        <div class="field">
-          <label for="unit-loss">Loss on one unsold unit ($)</label>
-          <input id="unit-loss" type="number" min="0" step="0.1" value="1">
+        <p>First enter your loss. Then use either option and lock it.</p>
+        <div class="loss">
+          <div>
+            <label for="unit-loss">Loss on one unsold unit ($)</label>
+            <p id="loss-help">What you lose when one extra unit stays unsold.</p>
+          </div>
+          <div class="money"><span aria-hidden="true">$</span><input id="unit-loss" type="number" min="0" step="0.1" value="1" aria-describedby="loss-help"></div>
         </div>
         <div class="options">
           <fieldset id="option-customers">
