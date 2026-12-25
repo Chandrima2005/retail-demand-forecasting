@@ -18,6 +18,7 @@ FEATURES = CATEGORICAL + [
     "lag_35",
     "roll_mean_7",
     "roll_mean_28",
+    "roll_mean_91",
     "sell_price",
     "price_change_28",
     "weekday",
