@@ -9,10 +9,10 @@ import pandas as pd
 
 from demand.baseline import DB_PATH, FOLD_STARTS
 from demand.metrics import wape
-from demand.simulate import MODELS, order_quantity, score_orders, weekly_totals
+from demand.simulate import order_quantity, score_orders, weekly_totals
 
 TARGETS = [t / 100 for t in range(80, 100)]
-SAFETY_LEVELS = np.arange(0, 25, 0.1)
+SAFETY_LEVELS = np.arange(0, 40, 0.05)
 PREVIOUS_FOLD = FOLD_STARTS[-2]
 SPEED_LIMITS = [-np.inf, 0.5, 2, 10, np.inf]
 SPEED_NAMES = [
@@ -26,50 +26,21 @@ WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 def safety_by_target(weekly: pd.DataFrame) -> list[float | None]:
     """Spare stock level that met each share of demand in the earlier windows."""
-    levels = np.arange(0, 40, 0.05)
     met = [
         score_orders(weekly["units"], order_quantity(weekly["lightgbm"], s))["fill_rate"]
-        for s in levels
+        for s in SAFETY_LEVELS
     ]
     # Demand met only rises with spare stock, so the first match is the smallest
     first = np.searchsorted(met, TARGETS)
-    return [round(float(levels[i]), 2) if i < len(levels) else None for i in first]
-
-
-def waste_by_target(weekly: pd.DataFrame, model: str) -> list[int | None]:
-    """Waste at the smallest spare stock that meets each share of demand."""
-    waste: list[int | None] = []
-    levels = iter(SAFETY_LEVELS)
-    score = {"fill_rate": -1.0, "waste_units": 0}
-    for target in TARGETS:
-        while score["fill_rate"] < target:
-            safety = next(levels, None)
-            if safety is None:
-                break
-            orders = order_quantity(weekly[model], safety)
-            score = score_orders(weekly["units"], orders)
-        waste.append(score["waste_units"] if score["fill_rate"] >= target else None)
-    return waste
+    return [
+        round(float(SAFETY_LEVELS[i]), 2) if i < len(SAFETY_LEVELS) else None for i in first
+    ]
 
 
 def planner(predictions: pd.DataFrame) -> dict:
-    """Demand met against waste on the final window, for each store."""
-    latest = predictions[predictions["fold"] == FOLD_STARTS[-1]]
-    weekly = weekly_totals(latest)
-    groups = {"all": weekly, **dict(list(weekly.groupby("store_id")))}
-    stores = {
-        name: {
-            "sold": int(group["units"].sum()),
-            "waste": {model: waste_by_target(group, model) for model in MODELS},
-        }
-        for name, group in groups.items()
-    }
+    """Spare stock for each share of demand, set before the final window."""
     earlier = weekly_totals(predictions[predictions["fold"] < FOLD_STARTS[-1]])
-    return {
-        "targets": TARGETS,
-        "safety": safety_by_target(earlier),
-        "stores": stores,
-    }
+    return {"targets": TARGETS, "safety": safety_by_target(earlier)}
 
 
 def last_period(predictions: pd.DataFrame) -> dict:

@@ -2,21 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from demand.explore import (
-    TARGETS,
-    event_effects,
-    safety_by_target,
-    waste_by_target,
-)
-
-
-def test_meeting_more_demand_never_reduces_waste():
-    rng = np.random.default_rng(0)
-    sold = pd.Series(rng.poisson(8, 500))
-    weekly = pd.DataFrame({"units": sold, "lightgbm": 8.0})
-    waste = waste_by_target(weekly, "lightgbm")
-    assert len(waste) == len(TARGETS)
-    assert waste == sorted(waste)
+from demand.explore import TARGETS, event_effects, safety_by_target
 
 
 def test_meeting_more_demand_never_needs_less_spare_stock():

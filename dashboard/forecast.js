@@ -1,6 +1,7 @@
 let forecasts;
 let summary;
 let explore;
+let showRisk;
 
 const FEATURE_NAMES = {
   item_id: "The product itself",
@@ -39,9 +40,6 @@ function drawDaily(container, series, digits, description) {
   });
 }
 
-const suggestedOrder = (expected) =>
-  orderQuantity(expected, summary.simulation.find((row) => row.model === "lightgbm").safety);
-
 function showItem() {
   const item = byId("item").value;
   const { forecast, drivers } = forecasts.stores[byId("store").value][item];
@@ -50,31 +48,35 @@ function showItem() {
   byId("tag-total").textContent = formatNumber(totalUnits({ forecast }));
   drawDaily(byId("item-chart"), [{ name: "Expected units", values: forecast, color: "var(--model)" }], 1, "Expected units per day");
 
-  const choice = new URLSearchParams({ store: byId("store").value, item });
-  const plannerUrl = `planner.html?${choice}`;
-  let order = 0;
-  byId("weeks").replaceChildren(...[0, 7, 14, 21].map((first) => {
-    const expected = totalUnits({ forecast: forecast.slice(first, first + 7) });
-    const weekOrder = suggestedOrder(expected);
-    order += weekOrder;
+  const { safety } = summary.simulation.find((row) => row.model === "lightgbm");
+  const weeks = weeklyPlan(forecast, safety);
+  byId("weeks").replaceChildren(...weeks.map(({ first, expected, extra, order }) => {
     const week = element("li", `${formatDate(dates[first])} to ${formatDate(dates[first + 6])}`);
-    const extra = element("a", `+ ${formatNumber(weekOrder - Math.round(expected))} extra`);
-    extra.href = plannerUrl;
-    week.append(element("strong", formatNumber(weekOrder)), element("span", `${formatNumber(expected)} expected `), extra);
+    week.append(element("strong", formatNumber(order)), element("span", `${formatNumber(expected)} expected + ${formatNumber(extra)} extra`));
     return week;
   }));
-  byId("tag-extra").textContent = `+ ${formatNumber(order - Math.round(totalUnits({ forecast })))}`;
-  byId("tag-order").textContent = formatNumber(order);
-  document.querySelectorAll(".to-planner").forEach((link) => { link.href = plannerUrl; });
+  byId("tag-extra").textContent = `+ ${formatNumber(sumOf(weeks, "extra"))}`;
+  byId("tag-order").textContent = formatNumber(sumOf(weeks, "order"));
+  showRisk(forecast, dates);
 
   // Share of product weeks in the last period that sold more than forecast
-  const last = explore.last_period.stores[byId("store").value].weeks_too_low;
+  const { weeks: pastWeeks, stores: pastStores } = explore.last_period;
+  const past = pastStores[byId("store").value];
+  const last = past.weeks_too_low;
   const counts = Object.values(last);
   const share = counts.reduce((sum, weeks) => sum + weeks, 0) / (4 * counts.length);
   byId("extra-reason").textContent =
     `A forecast is never exact. In the last 4 weeks, products in ${STORE_NAMES[byId("store").value]} sold more than ` +
     `expected ${formatPercent(share, 0)} of the time` +
     (last[item] === undefined ? "." : `, and ${itemName(item).toLowerCase()} did so in ${last[item]} of the 4 weeks.`);
+  const reviewRow = (name, predicted, sold) =>
+    [name, formatNumber(predicted), formatNumber(sold), formatSigned(predicted / sold - 1)];
+  const total = (values) => values.reduce((sum, value) => sum + value, 0);
+  byId("review-store").textContent = STORE_NAMES[byId("store").value];
+  drawTable(byId("review-table"), ["Week from", "Forecast", "Really sold", "Forecast was off by"], [
+    ...pastWeeks.map((week, i) => reviewRow(formatDate(week), past.forecast[i], past.sold[i])),
+    reviewRow("Total", total(past.forecast), total(past.sold)),
+  ], pastWeeks.length);
   byId("extra-level").textContent = Math.round(summary.target_fill_rate * 100);
 
   const others = Object.entries(forecasts.stores).filter(([, items]) => items[item]).map(([store, items]) =>
@@ -199,6 +201,7 @@ function showResults() {
 
 function setUp(...files) {
   [forecasts, summary, explore] = files;
+  showRisk = createRisk(explore.planner);
   const longDate = { day: "numeric", month: "long" };
   byId("period").textContent = `${formatDate(forecasts.dates[0])} to ${formatDate(forecasts.dates.at(-1))}`;
   const cutoff = new Date(`${forecasts.dates[0]}T00:00:00Z`);

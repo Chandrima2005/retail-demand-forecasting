@@ -16,7 +16,6 @@
     <a class="name" href="https://chandrima-das.com">Chandrima Das</a>
     <div>
       <a href="./" aria-current="page">Forecast</a>
-      <a href="planner.html">Order planner</a>
       <a href="patterns.html">Sales patterns</a>
       <a href="https://github.com/chandrima2005/retail-demand-forecasting">Code on GitHub</a>
     </div>
@@ -24,7 +23,7 @@
 
   <main class="wrap">
     <h1>How many units of a product will a store sell in the <mark>next 28 days?</mark></h1>
-    <p class="intro">Choose a store and a product to see the forecast, and how many to order each week.</p>
+    <p class="intro">Choose a store and a product to see the forecast, decide your risk, and get a final order plan.</p>
 
     <form class="picker" autocomplete="off" onsubmit="return false">
       <div>
@@ -46,7 +45,7 @@
           <p class="tag-number"><span id="tag-total"></span> units</p>
           <p>expected to sell, <span id="period"></span></p>
           <dl class="tag-sum">
-            <dt>Extra, to be safe</dt><dd><a class="to-planner" id="tag-extra" href="planner.html"></a></dd>
+            <dt>Extra, to be safe</dt><dd><a id="tag-extra" href="#risk"></a></dd>
             <dt>Total to order</dt><dd id="tag-order"></dd>
           </dl>
         </div>
@@ -55,7 +54,7 @@
           <div id="item-chart" class="chart"></div>
         </figure>
       </div>
-      <h2>How many to order each week</h2>
+      <h2>Suggested order each week</h2>
       <ol id="weeks" class="weeks"></ol>
 
       <div class="why-extra">
@@ -63,8 +62,49 @@
         <p id="extra-reason"></p>
         <p>The extra is there so those customers don't leave with nothing. It is set to serve about
           <span id="extra-level"></span> out of 100 customers. More extra is safer, but unsold food costs money.</p>
-        <a class="to-planner button" id="planner-link" href="planner.html">Choose your own extra</a>
+        <p>All products in <span id="review-store"></span>, for the four weeks before this forecast:</p>
+        <div id="review-table" class="scroll"></div>
       </div>
+
+      <section id="risk">
+        <h2>Decide your risk</h2>
+        <p>What do you lose when one extra unit stays unsold? Then use either option and lock it.</p>
+        <div class="field">
+          <label for="unit-loss">Loss on one unsold unit ($)</label>
+          <input id="unit-loss" type="number" min="0" step="0.1" value="1">
+        </div>
+        <div class="options">
+          <fieldset id="option-customers">
+            <legend>Option 1: choose how many customers to serve</legend>
+            <label for="target">Serve <output id="target-value" for="target"></output> out of 100 customers</label>
+            <input id="target" type="range" min="80" max="99" value="95">
+            <p class="outcome" role="status"></p>
+            <button type="button" class="button">Lock this plan</button>
+          </fieldset>
+          <fieldset id="option-budget">
+            <legend>Option 2: choose the most you can lose</legend>
+            <label for="budget">Most I can lose ($)</label>
+            <input id="budget" type="number" min="0" step="1" value="100">
+            <p class="outcome" role="status"></p>
+            <button type="button" class="button">Lock this plan</button>
+          </fieldset>
+        </div>
+        <p class="note">The loss shown is for sales exactly as expected. If fewer units sell, more is left over and the loss is higher.</p>
+      </section>
+
+      <section id="final" class="final" tabindex="-1" hidden>
+        <h2>Your final plan</h2>
+        <p id="final-summary"></p>
+        <div class="sum">
+          <div><p>Expected sales</p><strong id="final-expected"></strong></div>
+          <span aria-label="plus">+</span>
+          <div><p>Extra</p><strong id="final-extra"></strong></div>
+          <span aria-label="equals">=</span>
+          <div class="total"><p>Order</p><strong id="final-order"></strong></div>
+        </div>
+        <div id="final-table" class="scroll"></div>
+        <button id="unlock" type="button" class="small">Change the plan</button>
+      </section>
 
       <h2>How <span id="compare-item"></span> compares across stores</h2>
       <div id="compare-legend" class="legend"></div>
@@ -197,6 +237,8 @@ AVG(units) OVER (
         <div class="answer">
           <ul class="limits">
             <li id="bias-limit"></li>
+            <li>For ordering, copying last week's sales can do better than the model. The model's sales inputs are at
+              least 28 days old, so it reacts late when sales change.</li>
             <li>If a product was out of stock, the data shows low sales, so real demand may have been higher.</li>
             <li>The data has no stock levels, so waste and lost sales can only be simulated.</li>
             <li>Prices and events on the forecast days are treated as known in advance.</li>
@@ -208,7 +250,7 @@ AVG(units) OVER (
         <summary>What would come next?</summary>
         <div class="answer">
           <ul class="limits">
-            <li>Reduce the under-forecast, which is the model's main weakness.</li>
+            <li>Give the first weeks fresher sales, to reduce the under-forecast. That is the model's main weakness.</li>
             <li>Forecast a range instead of one number, so spare stock can follow how uncertain each product is.</li>
             <li>Use real stock levels, to separate low demand from empty shelves.</li>
             <li>Run the checks on a schedule as new sales arrive, and retrain when they raise an alert.</li>
@@ -223,6 +265,7 @@ AVG(units) OVER (
   </footer>
   <div id="tooltip" class="tooltip" hidden></div>
   <script src="common.js"></script>
+  <script src="risk.js"></script>
   <script src="forecast.js"></script>
 </body>
 </html>

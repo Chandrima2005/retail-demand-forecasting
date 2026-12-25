@@ -49,6 +49,20 @@ const totalUnits = ({ forecast }) => forecast.reduce((sum, value) => sum + value
 // Same rule as order_quantity in src/demand/simulate.py
 const orderQuantity = (expected, safety) => Math.ceil(expected + safety * Math.sqrt(expected + 1));
 
+// Whole-unit plan for the four weekly orders. Without a safety level, only expected sales are ordered.
+function weeklyPlan(forecast, safety) {
+  let total = 0;
+  return [0, 7, 14, 21].map((first) => {
+    const exact = totalUnits({ forecast: forecast.slice(first, first + 7) });
+    // Rounding the running total keeps the weeks adding up to the 28-day figure
+    const expected = Math.round(total + exact) - Math.round(total);
+    total += exact;
+    const order = safety === null ? expected : Math.max(expected, orderQuantity(exact, safety));
+    return { first, expected, extra: order - expected, order };
+  });
+}
+const sumOf = (rows, key) => rows.reduce((sum, row) => sum + row[key], 0);
+
 // Fill a product list for one store, best sellers first, keeping the current choice
 function fillProducts(select, items) {
   const previous = select.value;
