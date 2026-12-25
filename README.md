@@ -9,6 +9,27 @@ Docker, monitoring checks and a dashboard.
 
 **Live dashboard:** https://forecast.chandrima-das.com
 
+![The dashboard with a store and a product chosen: 1,424 units expected, 269 extra, 1,693 to order](docs/forecast.png)
+
+## What the dashboard does
+
+A forecast alone does not tell a store what to order. The dashboard goes from the
+forecast to an order in three steps:
+
+1. **Forecast.** Choose a store and a product to see expected sales per day, the
+   suggested extra stock and the order for each week. The page also shows how far the
+   forecast was from real sales in the four weeks before.
+2. **Risk.** Enter the loss on one unsold unit. Then choose either how many customers
+   to serve, or the most money you can lose.
+3. **Final plan.** Lock a choice to get the order for each week, the extra units and
+   the possible loss.
+
+A second page shows the sales patterns behind the forecast: weekdays, holidays and
+SNAP (food benefit) days. "Show how it works" on the first page answers common
+questions about the model, its accuracy and its limits.
+
+![A locked order plan: expected sales, extra units and the order for each week](docs/order-plan.png)
+
 ## Results
 
 Validation is the average of two 28-day windows, used to choose the model. The test
@@ -33,6 +54,19 @@ Ordering simulation on the test window:
 WAPE is total absolute error divided by total sales, measured per product, store and
 day. MAPE is used only on store totals, because many products sell zero units on a
 given day.
+
+### What the results say
+
+- **Per product, LightGBM is the most accurate.** Its test WAPE is 0.622, against 0.661
+  for the moving average.
+- **On store totals, it only ties with the seasonal naive rule** in the test window
+  (0.100 and 0.102), although it was clearly better in validation.
+- **It forecasts about 10% too low** in the test window.
+- **A better forecast did not mean less waste.** The simulation rows above meet slightly
+  different shares of demand. When every method is set to meet 95%, copying last week
+  wastes about 125,000 units and LightGBM about 139,000. The model's sales
+  inputs are at least 28 days old, so it reacts late when sales change. Fresher inputs
+  for the first weeks are the next thing to try.
 
 ## How it works
 
@@ -63,6 +97,9 @@ weekly, so real-time prediction would add cost without adding value.
   demand, not zero demand, so they are removed.
 - **Tweedie objective.** Daily sales are mostly zeros and small counts, with a few
   large values.
+- **Extra stock.** Each weekly order is `forecast + s * sqrt(forecast + 1)`, rounded up.
+  The value of `s` is set on earlier windows to reach the chosen share of demand, so
+  the test window plays no part in choosing it.
 - **Two baselines.** A moving average is hard to beat per product, and a seasonal
   naive forecast is hard to beat on store totals. The model is compared with both.
 
@@ -106,6 +143,7 @@ src/demand/   pipeline: ingest, features, baseline, train, predict,
               simulate, monitor, explore, publish
 api/          FastAPI service
 dashboard/    static dashboard and the published forecast files
+docs/         screenshots
 tests/        leakage, metrics, simulation, monitoring and API tests
 ```
 
@@ -115,6 +153,8 @@ tests/        leakage, metrics, simulation, monitoring and API tests
   shows low sales.
 - M5 has no stock levels, so lost sales and waste come from a simulation with weekly
   orders and no carry-over of unsold food.
+- The possible loss on the dashboard assumes sales exactly as forecast. If fewer units
+  sell, the loss is higher.
 - Prices and events on the forecast days are treated as known in advance.
 - Monitoring replays past windows as if they were new data. A production version would
   run on a schedule against fresh sales.
