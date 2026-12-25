@@ -11,10 +11,21 @@ Docker, monitoring checks and a dashboard.
 
 ## How it works
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
-  <img alt="Flow of the project: M5 CSV files are cleaned in DuckDB, two simple rules and a LightGBM model are compared, forecasts feed an order simulation and monitoring checks, and the results are served as JSON files to a dashboard and a FastAPI service." src="docs/architecture-light.svg">
-</picture>
+```mermaid
+flowchart LR
+    A[M5 CSV files] --> B[(DuckDB)]
+    B --> C[SQL features]
+    C --> D[Baselines and LightGBM]
+    D --> E[MLflow]
+    D --> F[Forecasts and SHAP]
+    F --> G[Ordering simulation]
+    F --> H[Drift and error checks]
+    F --> I[JSON files]
+    G --> I
+    H --> I
+    I --> J[FastAPI in Docker]
+    I --> K[Dashboard]
+```
 
 Forecasts are computed in a batch and served as files. Orders are placed daily or
 weekly, so real-time prediction would add cost without adding value.
@@ -128,7 +139,6 @@ src/demand/   pipeline: ingest, features, baseline, train, predict,
               simulate, monitor, explore, publish
 api/          FastAPI service
 dashboard/    static dashboard and the published forecast files
-docs/         architecture diagram
 tests/        leakage, metrics, simulation, monitoring and API tests
 ```
 
