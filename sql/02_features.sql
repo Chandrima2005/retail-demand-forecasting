@@ -16,7 +16,6 @@ SELECT
     LAG(units, 35) OVER series AS lag_35,
     AVG(units) OVER week_window AS roll_mean_7,
     AVG(units) OVER month_window AS roll_mean_28,
-    AVG(units) OVER quarter_window AS roll_mean_91,
     sell_price,
     sell_price / LAG(sell_price, 28) OVER series - 1 AS price_change_28,
     ISODOW(date) AS weekday,
@@ -33,10 +32,6 @@ WINDOW
     month_window AS (
         PARTITION BY item_id, store_id ORDER BY date
         ROWS BETWEEN 55 PRECEDING AND 28 PRECEDING
-    ),
-    quarter_window AS (
-        PARTITION BY item_id, store_id ORDER BY date
-        ROWS BETWEEN 118 PRECEDING AND 28 PRECEDING
     );
 
 -- 3. Keep only days when the product was on sale
