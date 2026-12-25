@@ -4,8 +4,13 @@ const METHODS = [
   { key: "seasonal_naive", name: MODEL_NAMES.seasonal_naive, color: "var(--baseline)" },
 ];
 const formatMoney = (value) => `$${formatNumber(value)}`;
-const percentLess = (now, before) =>
+const difference = (now, before) =>
   `${formatPercent(Math.abs(now / before - 1), 0)} ${now <= before ? "less" : "more"}`;
+// "39% less than the 28-day average and 11% more than ..."
+const compareAll = (value, others) => others
+  .filter((other) => Number.isFinite(other.value) && other.value > 0)
+  .map((other) => `${difference(value, other.value)} than "${other.name}"`)
+  .join(" and ");
 
 function setUp({ planner }) {
   const { targets, stores } = planner;
@@ -19,11 +24,11 @@ function setUp({ planner }) {
       const value = waste[key][index];
       return { label: name, value: value ?? 0, text: value === null ? "Not reached" : formatNumber(value), color };
     }));
-    const [model, average] = [waste.lightgbm[index], waste.moving_average[index]];
-    byId("waste-summary").textContent = model === null || average === null
-      ? "At least one method cannot reach this level."
-      : `To meet ${targetLabels[index]} of demand, orders from the model waste ${formatNumber(model)} units, ` +
-        `${percentLess(model, average)} than orders from the 28-day average.`;
+    const [model, ...others] = METHODS.map(({ key, name }) => ({ name, value: waste[key][index] ?? Infinity }));
+    byId("waste-summary").textContent = model.value === Infinity
+      ? "The model cannot reach this level."
+      : `To meet ${targetLabels[index]} of demand, orders from the model waste ${formatNumber(model.value)} units: ` +
+        `${compareAll(model.value, others)}.`;
   }
 
   function showCurve({ waste }) {
@@ -49,10 +54,12 @@ function setUp({ planner }) {
     const level = (index) =>
       `${targetLabels[index]}${index === 0 ? " or lower" : index === targets.length - 1 ? " or higher" : ""}`;
     drawTable(byId("cost-table"), ["Method", "Cheapest share of demand to meet", "Cost over 28 days"],
-      best.map(({ name, cost, index }) => [name, level(index), formatMoney(cost)]), 0);
-    const [model, average] = best;
-    byId("cost-summary").textContent = average.cost
-      ? `With these prices, the model costs ${percentLess(model.cost, average.cost)} than the 28-day average.`
+      best.map(({ name, cost, index }) => [name, level(index), formatMoney(cost)]),
+      best.findIndex(({ cost }) => cost === Math.min(...best.map((row) => row.cost))));
+    const [model, ...others] = best.map(({ name, cost }) => ({ name, value: cost }));
+    const comparison = compareAll(model.value, others);
+    byId("cost-summary").textContent = comparison
+      ? `With these prices, the model costs ${comparison}.`
       : "Enter a cost above zero to compare the methods.";
   }
 

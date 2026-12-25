@@ -24,7 +24,7 @@
 
   <main class="wrap">
     <h1>How much spare stock is <mark>worth ordering?</mark></h1>
-    <p class="intro">Spare stock means fewer empty shelves, but more food thrown away. Better forecasts need less of it.</p>
+    <p class="intro">Spare stock means fewer empty shelves, but more food thrown away. Compare how much each forecasting method needs.</p>
     <p id="error" class="error" role="alert" hidden></p>
 
     <form class="picker" autocomplete="off" onsubmit="return false">
@@ -68,6 +68,10 @@
         unsold food is thrown away at the end of the week, and recorded sales stand in for demand. For every
         method, spare stock is raised until it meets the chosen share of demand, so all three are compared at
         the same level. A real store would have to set the level in advance.</p>
+      <h2>Why a simple rule can win here</h2>
+      <p>The model's sales inputs are at least 28 days old, so one model can forecast all four weeks. Copying the
+        same weekday uses sales from the week just before the forecast. That fresher view helps when sales are
+        changing, and it is the first thing I would add to the model.</p>
     </section>
   </main>
 
